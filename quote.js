@@ -10,6 +10,13 @@ const QLBL = { reader: "OMR기기 1대 (프로그램 포함)", extra: "추가 1�
   design: "디자인 1장 (인쇄소 의뢰 때)", prog: "추가 프로그램 1개", staff: "개표인원 1인", resident: "서면관리 상주 1일", video: "비디오 촬영 1시간" };
 const QGRP = [["판독기", ["reader", "extra", "rec2"]], ["용지·제작", ["paperBig", "paperSmall", "paperCut", "design", "prog"]], ["인원·추가", ["staff", "resident", "video"]]];
 const QCO_BLANK = { name: "", ceo: "", bizno: "", addr: "", type: "", item: "", tel: "", fax: "", bank: "", valid: "견적일로부터 1개월", pay: "작업일로부터 협의 가능", pre: "" };
+/* 기본 공급자 (사업자등록증·통장 사본 기준) — 처음 열 때 목록에 넣음, 빼면 「기본 공급자 다시 넣기」로 되살림 */
+const QCO_PRESET = [
+  { pid: "mk", name: "엠케이 이엔씨(주)", ceo: "이상호", bizno: "349-88-02935", addr: "경남 창원시 성산구 용지로169번길 15, 802호 (레이크펄스)",
+    type: "서비스업 외", item: "정비사업 총회 대행업 외", tel: "", fax: "", bank: "경남은행 207-0171-1938-03 엠케이이앤씨(주)", pre: "MK" },
+  { pid: "br", name: "(주)바른정기획", ceo: "유영무", bizno: "716-88-02756", addr: "광주 서구 풍금로23번길 7, 302호",
+    type: "서비스업 외", item: "행사대행 외", tel: "010-5657-7905", fax: "0504-161-7905", bank: "농협 351-1277-3070-33", pre: "BR" },
+].map(c => ({ ...QCO_BLANK, ...c }));
 const QPH = { name: "회사 이름", ceo: "대표자", bizno: "사업자등록번호", addr: "회사 주소", type: "업태", item: "종목", tel: "전화번호", fax: "팩스",
   bank: "은행 · 계좌번호 · 예금주", valid: "유효기간", pay: "지급조건", pre: "" };
 const QREG = { seoul: ["서울", "내림 정리", "down"], metro: ["수도권", "반올림 정리", "near"], local: ["지방", "올림 정리", "up"] };
@@ -31,6 +38,24 @@ if (!QCOS || !Array.isArray(QCOS.list)) {      // 처음 (예전 판의 회사 �
   try { localStorage.removeItem("omrQuoteCo"); } catch (e) { }
   qPut("omrQuoteCos", QCOS);
 }
+function qSeedCo(all) {                         // 기본 공급자 넣기 (all: 뺀 것도 다시)
+  const seen = Array.isArray(QCOS.seeded) ? QCOS.seeded : [];
+  const cur = QCOS.list[QCOS.sel], empty = !cur || !(cur.name || cur.bizno || cur.tel);
+  let add = 0;
+  QCO_PRESET.forEach(c => {
+    if (!all && seen.includes(c.pid)) return;
+    if (!seen.includes(c.pid)) seen.push(c.pid);
+    const nb = s => String(s || "").replace(/\D/g, "");
+    if (QCOS.list.some(x => x.pid === c.pid || (x.bizno && nb(x.bizno) === nb(c.bizno)))) return;
+    QCOS.list.push({ ...c }); add++;
+  });
+  QCOS.list = QCOS.list.filter(c => c === cur && !empty || c.name || c.bizno || c.tel);
+  if (empty) QCOS.sel = Math.max(0, QCOS.list.findIndex(c => c.pid === "mk"));
+  else QCOS.sel = Math.max(0, QCOS.list.indexOf(cur));
+  QCOS.seeded = seen; qPut("omrQuoteCos", QCOS);
+  return add;
+}
+qSeedCo();
 let QTOS = qGet("omrQuoteTos", []);
 if (!Array.isArray(QTOS)) QTOS = [];
 const qCo = () => QCOS.list[QCOS.sel] || QCO_BLANK;
@@ -420,7 +445,7 @@ function qPickCo() {
       <button type="button" class="qm-x" data-cox="${i}" title="목록에서 빼기">✕</button></div>`).join("")}</div>`
       : `<p class="hint">저장한 공급자가 아직 없습니다. 「＋ 새 공급자 추가」를 누르거나, 견적서의 회사 칸에 바로 적으세요.</p>`}
     <p class="hint">회사 정보는 견적서의 글자를 눌러 고치면 지금 고른 공급자에 바로 저장됩니다.</p>
-    <div class="row qm-act"><button type="button" class="btn" id="qCoNew">＋ 새 공급자 추가</button><button type="button" class="btn main" onclick="closeModal()">닫기</button></div>`);
+    <div class="row qm-act"><button type="button" class="btn" id="qCoNew">＋ 새 공급자 추가</button>${QCO_PRESET.some(c => !QCOS.list.some(x => x.pid === c.pid)) ? `<button type="button" class="btn" id="qCoSeed">↺ 기본 공급자 다시 넣기</button>` : ""}<button type="button" class="btn main" onclick="closeModal()">닫기</button></div>`);
   document.querySelectorAll("#modalBody [data-co]").forEach(b => b.onclick = () => {
     QCOS.sel = +b.dataset.co; qPut("omrQuoteCos", QCOS); closeModal(); qDraw(); toast(`공급자: ${qCo().name || "(이름 없음)"}`);
   });
@@ -430,6 +455,7 @@ function qPickCo() {
     QCOS.list.splice(i, 1); if (QCOS.sel >= QCOS.list.length) QCOS.sel = Math.max(0, QCOS.list.length - 1); else if (QCOS.sel > i) QCOS.sel--;
     qPut("omrQuoteCos", QCOS); qDraw(); qPickCo();
   });
+  if ($("#qCoSeed")) $("#qCoSeed").onclick = () => { const n = qSeedCo(true); qDraw(); qPickCo(); toast(n ? `기본 공급자 ${n}곳을 다시 넣었습니다` : "이미 목록에 있습니다"); };
   $("#qCoNew").onclick = () => {
     QCOS.list.push({ ...QCO_BLANK }); QCOS.sel = QCOS.list.length - 1; qPut("omrQuoteCos", QCOS);
     closeModal(); qDraw(); toast("새 공급자 — 견적서의 회사 칸을 채워 주세요");
