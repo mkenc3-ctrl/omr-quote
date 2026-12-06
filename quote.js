@@ -434,32 +434,61 @@ function qPickTo() {
   };
 }
 
-/* 공급자(우리 회사) 고르기 */
+/* 공급자(우리 회사) — 고르기 · 추가 · 고치기 · 빼기를 이 창 하나에서 */
+const QCO_FORM = [["name", "회사 이름", "예: 엠케이 이엔씨(주)", 1], ["ceo", "대표자", "예: 홍길동"], ["bizno", "사업자등록번호", "예: 123-45-67890"],
+  ["tel", "전화", "예: 055-123-4567"], ["fax", "팩스", ""], ["addr", "주소", "", 1], ["type", "업태", "예: 서비스업 외"], ["item", "종목", "예: 행사대행 외"],
+  ["bank", "입금 계좌", "은행 · 계좌번호 · 예금주", 1], ["pre", "견적번호 앞 글자", "예: MK (없으면 날짜만)"]];
+function qCoSave() { qPut("omrQuoteCos", QCOS); }
 function qPickCo() {
   const cur = QCOS.list[QCOS.sel];      // 아무것도 안 적은 빈 공급자는 정리
   QCOS.list = QCOS.list.filter(c => c === cur || c.name || c.bizno || c.tel);
-  QCOS.sel = Math.max(0, QCOS.list.indexOf(cur)); qPut("omrQuoteCos", QCOS);
-  modal(`<h2 class="qm-h">공급자 (우리 회사) 고르기</h2>
-    ${QCOS.list.length ? `<div class="qm-list">${QCOS.list.map((c, i) => `<div class="qm-it${i === QCOS.sel ? " on" : ""}"><button type="button" class="qm-b" data-co="${i}">
-      <b>${i === QCOS.sel ? "✓ " : ""}${esc(c.name || "(이름 없음)")}</b><small>${esc([c.ceo, c.bizno, c.tel].filter(Boolean).join(" · "))}</small></button>
-      <button type="button" class="qm-x" data-cox="${i}" title="목록에서 빼기">✕</button></div>`).join("")}</div>`
-      : `<p class="hint">저장한 공급자가 아직 없습니다. 「＋ 새 공급자 추가」를 누르거나, 견적서의 회사 칸에 바로 적으세요.</p>`}
-    <p class="hint">회사 정보는 견적서의 글자를 눌러 고치면 지금 고른 공급자에 바로 저장됩니다.</p>
-    <div class="row qm-act"><button type="button" class="btn" id="qCoNew">＋ 새 공급자 추가</button>${QCO_PRESET.some(c => !QCOS.list.some(x => x.pid === c.pid)) ? `<button type="button" class="btn" id="qCoSeed">↺ 기본 공급자 다시 넣기</button>` : ""}<button type="button" class="btn main" onclick="closeModal()">닫기</button></div>`);
+  QCOS.sel = Math.max(0, QCOS.list.indexOf(cur)); qCoSave();
+  const miss = QCO_PRESET.some(c => !QCOS.list.some(x => x.pid === c.pid));
+  modal(`<h2 class="qm-h">공급자 (우리 회사)</h2>
+    <p class="hint qm-tip">회사 이름을 누르면 그 회사로 견적서가 바뀝니다.</p>
+    ${QCOS.list.length ? `<div class="qm-list">${QCOS.list.map((c, i) => `<div class="qm-it${i === QCOS.sel ? " on" : ""}">
+      <button type="button" class="qm-b" data-co="${i}"><b>${i === QCOS.sel ? "✓ " : ""}${esc(c.name || "(이름 없음)")}</b><small>${esc([c.ceo, c.bizno, c.tel].filter(Boolean).join(" · ") || "정보 없음")}</small></button>
+      <button type="button" class="qm-e" data-coe="${i}">✏️ 고치기</button>
+      <button type="button" class="qm-x" data-cox="${i}">✕ 빼기</button></div>`).join("")}</div>`
+      : `<p class="hint">아직 공급자가 없습니다. 아래 「＋ 새 공급자 추가」를 눌러 주세요.</p>`}
+    <div class="row qm-act"><button type="button" class="btn acc" id="qCoNew">＋ 새 공급자 추가</button>${miss ? `<button type="button" class="btn" id="qCoSeed">↺ 기본 공급자 다시 넣기</button>` : ""}<button type="button" class="btn main" onclick="closeModal()">닫기</button></div>`);
   document.querySelectorAll("#modalBody [data-co]").forEach(b => b.onclick = () => {
-    QCOS.sel = +b.dataset.co; qPut("omrQuoteCos", QCOS); closeModal(); qDraw(); toast(`공급자: ${qCo().name || "(이름 없음)"}`);
+    QCOS.sel = +b.dataset.co; qCoSave(); closeModal(); qDraw(); toast(`공급자: ${qCo().name || "(이름 없음)"}`);
   });
+  document.querySelectorAll("#modalBody [data-coe]").forEach(b => b.onclick = () => qCoForm(+b.dataset.coe));
   document.querySelectorAll("#modalBody [data-cox]").forEach(b => b.onclick = () => {
-    const i = +b.dataset.cox, c = QCOS.list[i];
-    if (!confirm(`「${c.name || "이름 없음"}」을(를) 공급자 목록에서 뺄까요?`)) return;
-    QCOS.list.splice(i, 1); if (QCOS.sel >= QCOS.list.length) QCOS.sel = Math.max(0, QCOS.list.length - 1); else if (QCOS.sel > i) QCOS.sel--;
-    qPut("omrQuoteCos", QCOS); qDraw(); qPickCo();
+    if (!b.classList.contains("sure")) {          // 한 번 더 눌러야 빠짐 (실수 막기)
+      document.querySelectorAll("#modalBody .qm-x.sure").forEach(x => { x.classList.remove("sure"); x.textContent = "✕ 빼기"; });
+      b.classList.add("sure"); b.textContent = "한 번 더 누르면 빠짐"; return;
+    }
+    const i = +b.dataset.cox, nm = QCOS.list[i].name || "이름 없음";
+    QCOS.list.splice(i, 1); if (QCOS.sel === i) QCOS.sel = 0; else if (QCOS.sel > i) QCOS.sel--;   // 쓰던 회사를 빼면 맨 위 회사로
+    qCoSave(); qDraw(); qPickCo(); toast(`「${nm}」을(를) 뺐습니다`);
   });
   if ($("#qCoSeed")) $("#qCoSeed").onclick = () => { const n = qSeedCo(true); qDraw(); qPickCo(); toast(n ? `기본 공급자 ${n}곳을 다시 넣었습니다` : "이미 목록에 있습니다"); };
-  $("#qCoNew").onclick = () => {
-    QCOS.list.push({ ...QCO_BLANK }); QCOS.sel = QCOS.list.length - 1; qPut("omrQuoteCos", QCOS);
-    closeModal(); qDraw(); toast("새 공급자 — 견적서의 회사 칸을 채워 주세요");
-    const el = $('#qPaper [data-f="co.name"]'); if (el) el.focus();
+  $("#qCoNew").onclick = () => qCoForm(-1);
+}
+/* 공급자 추가(i = -1) · 고치기 — 칸에 적고 「저장」 */
+function qCoForm(i) {
+  const c = i >= 0 ? QCOS.list[i] : { ...QCO_BLANK };
+  modal(`<h2 class="qm-h">${i >= 0 ? "공급자 고치기" : "새 공급자 추가"}</h2>
+    <form class="qm-form" id="qCoF" autocomplete="off">
+      ${QCO_FORM.map(([k, lb, ph, w]) => `<label class="${w ? "w" : ""}"><span>${lb}${k === "name" ? " <em>꼭</em>" : ""}</span>
+        <input name="${k}" value="${esc(c[k] || "")}" placeholder="${esc(ph)}"${k === "pre" ? ' maxlength="6"' : ""}></label>`).join("")}
+      <p class="hint w">회사 이름만 적어도 됩니다. 나머지는 나중에 견적서 위에서 바로 고칠 수도 있습니다.</p>
+      <div class="row qm-act w"><button type="submit" class="btn main">💾 저장</button><button type="button" class="btn" id="qCoBack">← 목록으로</button></div>
+    </form>`);
+  const f = $("#qCoF");
+  const fi = k => f.querySelector(`[name="${k}"]`);
+  setTimeout(() => fi("name").focus(), 30);
+  $("#qCoBack").onclick = () => qPickCo();
+  f.onsubmit = e => {
+    e.preventDefault();
+    const v = {}; QCO_FORM.forEach(([k]) => v[k] = f.querySelector(`[name="${k}"]`).value.replace(/\s+/g, " ").trim());
+    if (!v.name) { toast("회사 이름을 적어 주세요", true); fi("name").focus(); return; }
+    if (i >= 0) Object.assign(QCOS.list[i], v);
+    else { QCOS.list.push({ ...QCO_BLANK, ...v }); QCOS.sel = QCOS.list.length - 1; }
+    qCoSave(); closeModal(); qDraw(); toast(i >= 0 ? `「${v.name}」 고쳤습니다` : `「${v.name}」 추가 — 지금 견적서에 쓰고 있습니다`);
   };
 }
 

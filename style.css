@@ -652,6 +652,23 @@ nav#steps .qnav.on b{background:var(--acc);color:#2b1a00}
 .qm-b small{display:block;font-size:13.5px;color:var(--sub)}
 .qm-x{flex:none;width:48px;border:0;border-left:1px solid var(--line);background:#fff;color:var(--bad);cursor:pointer;font-size:15px}
 .qm-x:hover{background:#fdecea}
+.qm-x,.qm-e{width:auto;padding:0 12px;font-size:14.5px;white-space:nowrap}
+.qm-e{flex:none;border:0;border-left:1px solid var(--line);background:#fff;color:var(--c2);cursor:pointer}
+.qm-e:hover{background:#eef6f3}
+.qm-x.sure{background:var(--bad);color:#fff;font-weight:700}
+.qm-tip{margin:0 0 10px}
+.qm-form{display:grid;grid-template-columns:1fr 1fr;gap:10px 14px}
+.qm-form label{display:flex;flex-direction:column;gap:3px;font-size:14.5px;color:var(--sub);font-weight:600}
+.qm-form label em{font-style:normal;color:var(--bad);font-size:12.5px;margin-left:4px}
+.qm-form input{font-size:16.5px;padding:9px 10px;border:1px solid var(--line);border-radius:var(--r);background:#fff;color:var(--ink);font-weight:400}
+.qm-form input:focus{outline:2px solid var(--c3);outline-offset:0;border-color:var(--c3)}
+.qm-form .w{grid-column:1/-1}
+.qm-form .hint{margin:0}
+.qm-form .qm-act{margin-top:4px}
+@media (max-width:760px){
+  .qm-form{grid-template-columns:1fr}
+  .qm-it{flex-wrap:wrap}.qm-b{flex-basis:100%}.qm-e,.qm-x{flex:1;border-top:1px solid var(--line);padding:9px 0}.qm-e{border-left:0}
+}
 .qm-act{margin-top:14px}
 
 /* 견적서 종이 (A4 한 장, 너비 720px) */
