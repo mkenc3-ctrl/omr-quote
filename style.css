@@ -786,3 +786,217 @@ body.solo .sitebar{text-align:right;font-size:14px}
   body.qprint .qe{box-shadow:none!important;background:none!important}
   body.qprint .qe:empty::before{content:none}
 }
+
+/* 용지 만들기 — 옆에 실제 용지 미리보기 (2026-12-06) */
+.pe-split{display:grid;grid-template-columns:minmax(0,1fr);gap:14px;align-items:start;margin-bottom:14px}
+.pe-split .pe-wrap{margin-bottom:0}
+.pe-prev{background:#fff;border:1px solid var(--line);border-top:4px solid var(--c2);border-radius:var(--r);padding:12px 14px}
+.pv-head{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.pv-head b{font-size:17px}
+.pe-split:not(.on) .pv-body{display:none}
+.pv-msg{margin:8px 0;font-size:15px;color:var(--sub)}
+.pv-msg.warn{color:#9a5b00;font-weight:600}
+.pv-imgs{display:grid;gap:12px}
+.pv-imgs.stale{opacity:.45}
+.pv-pg{position:relative;margin:0;border:1px solid var(--line);background:#fff}
+.pv-pg img{display:block;width:100%;cursor:zoom-in}
+.pv-pg figcaption{font-size:14px;padding:5px 8px;border-top:1px solid var(--line);background:var(--bg1,#f6f8f7)}
+.pv-mark{position:absolute;top:6px;right:6px;background:rgba(170,40,36,.88);color:#fff;font-style:normal;font-size:13px;font-weight:700;padding:2px 9px;letter-spacing:1px}
+.pv-foot{margin:10px 0 0}
+main:has(.pe-split.on){max-width:1640px}
+@media (min-width:1280px){
+  .pe-split.on{grid-template-columns:minmax(0,1fr) minmax(320px,36%)}
+  .pe-split.on .pe-prev{position:sticky;top:70px;max-height:calc(100vh - 84px);overflow:auto}
+}
+.pm-head{justify-content:space-between;align-items:center;margin-bottom:6px}
+.pm-head h2{margin:0;font-size:21px}
+
+/* 간단 사용 방법 (설명 자료) — 머리줄 단추 + 화면 가득 보기 (2026-12-06) */
+#btnGuide{font-size:15px;padding:7px 12px;white-space:nowrap}
+.ghost.guideb{background:var(--acc);border-color:var(--acc);color:#1d2526;font-weight:700}
+.ghost.guideb:hover{background:#f0b552}
+.gview{position:fixed;inset:0;z-index:70;background:#111418;display:flex;flex-direction:column;color:#fff}
+.gv-top{display:flex;align-items:center;gap:8px;padding:10px 14px;background:#1b1f25;flex-wrap:wrap}
+.gv-top b{font-size:18px}
+.gv-top .gv-n{font-size:16px;opacity:.75;margin-left:6px}
+.gv-top .sp{flex:1}
+.gv-top .btn{text-decoration:none}
+.gv-stage{flex:1;min-height:0;display:flex;align-items:center;justify-content:center;position:relative;padding:14px 74px}
+.gv-stage img{max-width:100%;max-height:100%;object-fit:contain;background:#fff;box-shadow:0 10px 40px rgba(0,0,0,.5);cursor:pointer}
+.gv-arr{position:absolute;top:50%;transform:translateY(-50%);width:56px;height:96px;border:0;border-radius:12px;background:rgba(255,255,255,.12);color:#fff;font-size:48px;line-height:1;cursor:pointer}
+.gv-arr:hover{background:rgba(255,255,255,.22)}
+.gv-arr.l{left:9px}.gv-arr.r{right:9px}
+.gv-arr:disabled{opacity:.2;cursor:default}
+.gv-thumbs{display:flex;gap:8px;padding:10px 14px;overflow-x:auto;background:#1b1f25}
+.gv-thumbs img{height:64px;aspect-ratio:16/9;object-fit:cover;cursor:pointer;opacity:.5;border:2px solid transparent;border-radius:4px;flex:none}
+.gv-thumbs img.on{opacity:1;border-color:var(--acc)}
+@media (max-width:760px){.gv-stage{padding:8px}.gv-arr{width:40px;height:66px;font-size:34px;background:rgba(0,0,0,.4)}.gv-top .bl{display:none}.gv-thumbs img{height:44px}#btnGuide{font-size:13px;padding:6px 8px}}
+
+/* ===== 새 디자인 A안 「맑은 청록」 (2026-12-06 사장님 선택) =====
+   점포ONE과 같은 틀: 옅은 회색 바탕 · 흰 둥근 카드 · 가는 선 · 프리텐다드 글꼴(없으면 노토 산스 · 맑은 고딕).
+   색은 청록 하나 + 호박색 강조. 위의 옛 규칙(3톤 그라데이션 · 각진 사각)을 덮어씀. 사전테스트(보라)는 색만 평평하게 */
+:root{
+  --c1:#0A706E; --c2:#0E8C89; --c3:#4FB3AD; --acc:#F5A623; --acc2:#C98410;
+  --ink:#191F28; --ink2:#4E5968; --sub:#6B7684; --muted:#8B95A1;
+  --line:#E5E8EB; --line2:#F2F4F6; --bd:#D1D6DB; --bg1:#F2F4F6; --bg2:#EEF1F4;
+  --ms:#E2F3F2; --as:#FFF3DC; --at:#A8690A;
+  --ok:#0E9F6E; --warn:#E08A1E; --bad:#E5483B;
+  --r:14px;
+}
+body{background:var(--bg1);font-family:Pretendard,"Pretendard Variable","Noto Sans KR","맑은 고딕","Malgun Gothic","Apple SD Gothic Neo",sans-serif;letter-spacing:-.1px}
+:focus-visible{outline:3px solid #9AD3CF;outline-offset:2px}
+
+/* 머리줄: 청록 한 색 */
+header#top{background:var(--c2);box-shadow:none}
+.brand{font-weight:800;letter-spacing:-.5px}
+.brand img{width:32px;height:32px;border-radius:8px}
+.ghost{background:rgba(255,255,255,.16);border:1px solid rgba(255,255,255,.3);border-radius:10px;font-weight:600}
+.ghost:hover{background:rgba(255,255,255,.26)}
+.ghost.guideb{background:var(--acc);border-color:var(--acc);color:#2B1A00;font-weight:700}
+.ghost.guideb:hover{background:#FFB940}
+body.testing header#top{background:#5B2C80}
+.testbar{background:#6B3594}
+
+/* 왼쪽 단계 메뉴: 바탕과 같은 회색, 고른 단계는 옅은 청록 */
+nav#steps{background:var(--bg1);border-right:1px solid var(--line);padding:16px 12px;gap:4px}
+nav#steps button{border-radius:12px;color:var(--ink2);font-weight:600}
+nav#steps button:hover{background:#E9ECEF}
+nav#steps button b{background:#E2E6EA;color:var(--muted);font-weight:700}
+nav#steps button.on{background:var(--ms);color:var(--c1);font-weight:800}
+nav#steps button.on b{background:var(--c2);color:#fff}
+nav#steps i{background:var(--acc);color:#2B1A00;font-weight:700}
+nav#steps .qnav{border-top:0;border-radius:12px;padding-top:13px}
+nav#steps .qnav::before{content:"";position:absolute;left:6px;right:6px;top:-10px;height:1px;background:var(--bd)}
+nav#steps .qnav b{background:var(--as);color:var(--at)}
+nav#steps .qnav.on{background:var(--as);color:var(--at)}
+nav#steps .qnav.on b{background:var(--acc);color:#fff}
+@media (max-width:760px){
+  nav#steps{background:rgba(255,255,255,.97);border-top:1px solid var(--line);padding-top:6px}
+  nav#steps button{border-radius:10px}
+  nav#steps .qnav::before{display:none}
+}
+
+/* 제목 · 글자 */
+h1{color:var(--ink);font-size:26px;font-weight:800;letter-spacing:-.6px}
+h2{color:var(--ink);font-weight:800;letter-spacing:-.4px}
+.lead,.hint{color:var(--sub)}
+.vtitle{color:var(--ink)}
+
+/* 카드 · 상자: 흰 바탕, 둥근 모서리, 가는 선 */
+.card{border:0;border-radius:16px;box-shadow:none}
+.modal .card,.card .card{border:1px solid var(--line)}
+.cat,.res,.stat,.file,.agenda,.vote{border-radius:16px;border-color:var(--line)}
+.agenda{background:#FAFBFC}
+.fixbox{border-radius:12px;border-color:var(--line);background:#FAFBFC}
+.note{border-radius:12px;background:#FFF8EB;border-color:#F8E2B8}
+.note.qwarn{background:#FFF8EB}
+.tag{border-radius:6px;background:var(--ms);color:var(--c1);font-weight:600}
+.st,.pass{border-radius:8px}
+label.vf{border-radius:12px;border-color:var(--line)}
+.modal{background:rgba(25,31,40,.45)}
+.modal .sheet{border-radius:20px}
+.toast{border-radius:12px;background:#191F28}
+.bar{background:#EEF1F4}
+.stat{background:#fff}
+.stat b{color:var(--ink);letter-spacing:-.6px}
+.vote b{color:var(--ink)}
+
+/* 입력 칸 */
+input[type=text],input[type=number],input[type=date],input[type=password],input[type=search],input[type=tel],select,textarea{border-radius:10px;border-color:var(--bd)}
+input:focus,select:focus,textarea:focus{outline:3px solid rgba(14,140,137,.18);border-color:var(--c2)}
+
+/* 단추 */
+.btn{border-radius:12px;border:1px solid var(--line);background:#fff;color:var(--ink);font-weight:600;transition:background .15s,border-color .15s}
+.btn:hover{background:#F9FAFB;border-color:var(--bd)}
+.btn.sm{border-radius:10px}
+.btn.main{background:var(--c2);border-color:var(--c2);color:#fff}
+.btn.main:hover{background:var(--c1);border-color:var(--c1)}
+.btn.acc{background:var(--acc);border-color:var(--acc);color:#2B1A00}
+.btn.acc:hover{background:#E8961A;border-color:#E8961A}
+.btn.bad{color:var(--bad);border-color:#F6C5C1}
+.btn.bad:hover{background:#FEF0EE}
+.btn:disabled:hover{background:#fff;border-color:var(--line)}
+.btn.main:disabled:hover{background:var(--c2);border-color:var(--c2)}
+.seg{border-radius:10px;border-color:var(--bd)}
+.seg button.on{background:var(--c2)}
+
+/* 첫 화면 두 갈래 · 현장 카드 */
+.cat{border:0}
+.cathead{border-bottom-color:var(--line)}
+.cathead .num{background:var(--c2);border-radius:12px}
+.cat.b .cathead .num{background:var(--acc)}
+.site{border:1px solid var(--line);border-top:1px solid var(--line);border-radius:14px;background:#fff}
+.site b{color:var(--ink)}
+.cat.a .site:hover{border-color:var(--c3);background:#F6FBFB}
+.site.on,.cat.a .site.on{border-color:var(--c2);background:var(--ms)}
+.cat.b .site:hover{border-color:#F5C77A;background:#FFFBF2}
+.cat.b .site.on{border-color:var(--acc);background:#FFF8EB}
+.site.add{border:1px dashed var(--bd);border-top:1px dashed var(--bd);background:#FAFBFC;color:var(--c1)}
+.cat.b .site.add{color:var(--at)}
+.foldmark::after{border-radius:8px;border-color:var(--bd);color:var(--ink2)}
+
+/* 큰 갈래 단추 */
+.bigtile{border:0;border-radius:18px;transition:box-shadow .15s,transform .15s}
+.bigtile:hover{background:#fff;box-shadow:0 6px 20px rgba(25,31,40,.08);transform:translateY(-1px)}
+.bigtile .num{border-radius:14px;background:var(--c2)}
+.bigtile.b .num{background:var(--acc)}
+.bigtile.c .num{background:#3A63B8}
+.bigtile.t .num{background:#7A3FA0}
+.bigtile b{color:var(--ink);letter-spacing:-.6px}
+.qtile{border:0;border-radius:16px}
+.qtile:hover{background:#FFFBF2}
+.qtile .num{background:var(--acc);border-radius:14px}
+.qtile b{color:var(--ink)}
+.qtile .go{color:var(--c1)}
+
+/* 개표 위 탭 · 표 */
+.subtabs{background:rgba(255,255,255,.97);border-bottom-color:var(--line)}
+.subtabs button{color:var(--muted);border-bottom-width:3px}
+.subtabs button.on{color:var(--c1);background:none;border-bottom-color:var(--c2)}
+.subtabs i{border-radius:9px;background:var(--acc);color:#2B1A00}
+table.t th,table.t td{border-color:var(--line)}
+table.t th{background:#F7F8FA;color:var(--ink2);font-weight:700}
+table.t tr.click:hover td{background:#F6FBFB}
+.vb{background:#fff;border-radius:14px;border-color:var(--line)}
+.rhead{border-radius:12px}
+.rhead.s{background:#2E7D32} .rhead.h{background:#3A63B8}
+.rbar{border-radius:12px}
+.rtabs button{border:1px solid var(--line);border-radius:12px;color:var(--ink2)}
+.rtabs button.on{background:var(--c2);border-color:var(--c2);color:#fff}
+
+/* 용지 만들기 · 미리보기 */
+.pe-wrap{background:#E9EDF0;border-radius:16px}
+.pe-prev{border:0;border-top:0;border-radius:16px}
+.pv-pg figcaption{background:#F7F8FA}
+
+/* 견적서 */
+.qchip{border:1px solid var(--bd);border-radius:12px;color:var(--ink)}
+#qToBtn{border-left-color:var(--bd)}
+.qchip:hover{background:#F9FAFB}
+.qchip i{color:var(--at)}
+.qtool select,.qstep{border-color:var(--bd);border-radius:10px}
+.qstep input{border-radius:0;border-color:var(--line)}
+.qstep button{background:var(--line2);color:var(--ink)}
+.qstep button:hover{background:#E5E8EB}
+.qstep:focus-within{outline:3px solid rgba(14,140,137,.18);border-color:var(--c2)}
+.qtfix{border-radius:10px}
+.qsw{background:#E9EDF0;border:0;border-radius:16px}
+.qbar{border-top:1px solid var(--line)}
+.qs-mark{background:var(--c2)}
+.qs-total{background:var(--c1)}
+.qs-items th{background:#F2F7F7}
+
+/* 사용 방법 보기 */
+.gv-thumbs img{border-radius:6px}
+
+/* A안 — 저장 위치 · 안내 상자 · 머리줄 아이콘 */
+.brand img{width:34px;height:34px;box-shadow:0 0 0 1px rgba(255,255,255,.35)}
+.wbox{border:0;border-radius:14px;background:#fff;padding:10px 16px}
+.wbox .wh{color:var(--ink)}
+.wrow{border-top:1px solid var(--line2)}
+.wp i{color:var(--muted)} .wp b{color:var(--ink)}
+.guide{background:#FFF8EB;border:1px solid #F6DFB0;border-radius:16px;padding:14px 18px 12px}
+.guide>b{color:var(--at)}
+.guide-off{color:var(--at)}
+.guide-on{border:1px dashed #F0CF8A;border-radius:10px;background:#FFF8EB;color:var(--at)}
+.nextbar{border-top:1px solid var(--line)}
