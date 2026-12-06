@@ -843,6 +843,8 @@ main:has(.pe-split.on){max-width:1640px}
   --ok:#0E9F6E; --warn:#E08A1E; --bad:#E5483B;
   --r:14px;
 }
+/* 프리텐다드 글꼴 — 프로그램 안에 넣어 둠(인터넷 없어도 같은 글꼴). 사용 허가: fonts 폴더 OFL 문서 */
+@font-face{font-family:"Pretendard";src:url("fonts/PretendardVariable.woff2") format("woff2-variations"),url("fonts/PretendardVariable.woff2") format("woff2");font-weight:45 920;font-style:normal;font-display:swap}
 body{background:var(--bg1);font-family:Pretendard,"Pretendard Variable","Noto Sans KR","맑은 고딕","Malgun Gothic","Apple SD Gothic Neo",sans-serif;letter-spacing:-.1px}
 :focus-visible{outline:3px solid #9AD3CF;outline-offset:2px}
 
