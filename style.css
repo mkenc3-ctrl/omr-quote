@@ -997,7 +997,7 @@ table.t tr.click:hover td{background:#F6FBFB}
 .wbox .wh{color:var(--ink)}
 .wrow{border-top:1px solid var(--line2)}
 .wp i{color:var(--muted)} .wp b{color:var(--ink)}
-.guide{background:#FFF8EB;border:1px solid #F6DFB0;border-radius:16px;padding:14px 18px 12px}
+.guide{text-align:left;background:#FFF8EB;border:1px solid #F6DFB0;border-radius:16px;padding:14px 18px 12px}
 .guide>b{color:var(--at)}
 .guide-off{color:var(--at)}
 .guide-on{border:1px dashed #F0CF8A;border-radius:10px;background:#FFF8EB;color:var(--at)}
